@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>АнестезіяКалк — Дозування препаратів</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-main: #050d1a;
+    --bg-panel: #080f1f;
+    --bg-card: #0b1528;
+    --border-glow: rgba(0,200,255,0.15);
+    --text-primary: #d0eeff;
+    --text-secondary: #6a9bbf;
+    --text-muted: #2f5570;
+    --accent-cyan: #00c8ff;
+    --accent-green: #00ff9d;
+    --accent-yellow: #ffe566;
+    --accent-red: #ff4e6a;
+    --accent-purple: #b266ff;
+    --accent-orange: #ff8c42;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(0,100,180,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(0,200,100,0.05) 0%, transparent 60%),
+      linear-gradient(180deg, #050d1a 0%, #040b16 100%);
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,180,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+  header {
+    text-align: center;
+    padding: 30px 20px 20px;
+    position: relative;
+    margin-bottom: 10px;
+  }
+
+  .header-line {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+    margin: 12px 0;
+    animation: pulse-line 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-line {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .header-icon {
+    font-size: 2.8rem;
+    display: block;
+    filter: drop-shadow(0 0 12px var(--accent-cyan));
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--accent-cyan);
+    text-shadow: 0 0 20px rgba(0,200,255,0.5);
+    text-transform: uppercase;
+  }
+
+  .subtitle {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 4px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .weight-panel {
+    background: linear-gradient(135deg, #0a1a30, #081525);
+    border: 1px solid rgba(0,200,255,0.2);
+    border-radius: 16px;
+    padding: 24px 30px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    box-shadow: 0 0 30px rgba(0,150,255,0.08), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  .weight-panel label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent-cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .weight-input-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+  }
+
+  input[type="number"] {
+    background: rgba(0,20,40,0.8);
+    border: 1px solid rgba(0,200,255,0.3);
+    border-radius: 10px;
+    color: var(--accent-cyan);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.5rem;
+    padding: 10px 18px;
+    width: 140px;
+    outline: none;
+    transition: all 0.3s;
+    text-align: center;
+  }
+
+  input[type="number"]:focus {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 15px rgba(0,200,255,0.3);
+  }
+
+  .weight-unit {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text-secondary);
+    font-size: 1rem;
+  }
+
+  .calc-btn {
+    background: linear-gradient(135deg, #00a0cc, #006ea8);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 12px 28px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(0,160,200,0.3);
+  }
+
+  .calc-btn:hover {
+    background: linear-gradient(135deg, #00c8ff, #0090d0);
+    box-shadow: 0 6px 25px rgba(0,200,255,0.5);
+    transform: translateY(-2px);
+  }
+
+  .drugs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+    gap: 18px;
+  }
+
+  .drug-card {
+    border-radius: 16px;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transition: transform 0.3s;
+    animation: cardIn 0.5s ease both;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .drug-card:hover { transform: translateY(-3px); }
+
+  .card-inner {
+    padding: 18px 20px 16px;
+    position: relative;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .drug-icon {
+    font-size: 1.8rem;
+    filter: drop-shadow(0 0 8px currentColor);
+    flex-shrink: 0;
+  }
+
+  .drug-name-block { flex: 1; }
+
+  .drug-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1.1;
+  }
+
+  .drug-class {
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-top: 2px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .dose-section {
+    background: rgba(0,0,0,0.25);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+
+  .dose-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .dose-row:last-child { margin-bottom: 0; }
+
+  .dose-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    opacity: 0.6;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .dose-value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .dose-range {
+    font-size: 0.75rem;
+    opacity: 0.5;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .calc-dose {
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .timer-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+
+  .timer-input {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    color: inherit;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    padding: 6px 10px;
+    width: 65px;
+    text-align: center;
+    outline: none;
+  }
+
+  .timer-display {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.4rem;
+    font-weight: 600;
+    min-width: 70px;
+    text-align: center;
+    letter-spacing: 2px;
+  }
+
+  .timer-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .btn-start { background: rgba(0,255,100,0.2); color: #00ff9d; border: 1px solid rgba(0,255,100,0.3); }
+  .btn-start:hover { background: rgba(0,255,100,0.35); box-shadow: 0 0 12px rgba(0,255,100,0.3); }
+  .btn-pause { background: rgba(255,230,0,0.2); color: #ffe566; border: 1px solid rgba(255,230,0,0.3); }
+  .btn-pause:hover { background: rgba(255,230,0,0.35); }
+  .btn-reset { background: rgba(255,80,80,0.15); color: #ff6b6b; border: 1px solid rgba(255,80,80,0.25); }
+  .btn-reset:hover { background: rgba(255,80,80,0.3); }
+
+  .timer-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.5;
+    font-family: 'Share Tech Mono', monospace;
+    white-space: nowrap;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .status-dot.running {
+    background: var(--accent-green);
+    box-shadow: 0 0 8px var(--accent-green);
+    animation: blink 1s infinite;
+  }
+
+  .status-dot.finished {
+    background: var(--accent-red);
+    box-shadow: 0 0 12px var(--accent-red);
+    animation: blink-fast 0.4s infinite;
+  }
+
+  .status-dot.paused {
+    background: var(--accent-yellow);
+    box-shadow: 0 0 8px var(--accent-yellow);
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  @keyframes blink-fast { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+  .alert-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s;
+  }
+
+  .alert-overlay.active { display: flex; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .alert-box {
+    background: linear-gradient(135deg, #1a0a0a, #2a0a10);
+    border: 2px solid var(--accent-red);
+    border-radius: 20px;
+    padding: 40px 50px;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(255,78,106,0.5);
+    animation: alertPulse 0.8s ease-in-out infinite alternate;
+    max-width: 400px;
+    width: 90%;
+  }
+
+  @keyframes alertPulse {
+    from { box-shadow: 0 0 40px rgba(255,78,106,0.4); }
+    to { box-shadow: 0 0 80px rgba(255,78,106,0.8); }
+  }
+
+  .alert-icon { font-size: 3.5rem; display: block; margin-bottom: 16px; }
+
+  .alert-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent-red);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .alert-drug {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+    opacity: 0.8;
+  }
+
+  .alert-close {
+    background: linear-gradient(135deg, #cc2040, #991030);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 12px 36px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .alert-close:hover {
+    background: linear-gradient(135deg, #ff2050, #cc1040);
+    box-shadow: 0 4px 20px rgba(255,50,80,0.5);
+  }
+
+  .theme-blue { background: linear-gradient(135deg, #071c38, #0a1f3a); border: 1px solid rgba(0,150,255,0.3); }
+  .theme-blue .drug-name, .theme-blue .timer-display { color: #4db8ff; }
+
+  .theme-purple { background: linear-gradient(135deg, #130a2a, #160a2e); border: 1px solid rgba(160,80,255,0.3); }
+  .theme-purple .drug-name, .theme-purple .timer-display { color: #c080ff; }
+
+  .theme-teal { background: linear-gradient(135deg, #071f1a, #081f1c); border: 1px solid rgba(0,200,160,0.3); }
+  .theme-teal .drug-name, .theme-teal .timer-display { color: #00e0b0; }
+
+  .theme-orange { background: linear-gradient(135deg, #1f1205, #201305); border: 1px solid rgba(255,140,60,0.3); }
+  .theme-orange .drug-name, .theme-orange .timer-display { color: #ffaa55; }
+
+  .theme-pink { background: linear-gradient(135deg, #1f0a14, #200810); border: 1px solid rgba(255,80,140,0.3); }
+  .theme-pink .drug-name, .theme-pink .timer-display { color: #ff80b0; }
+
+  .theme-green { background: linear-gradient(135deg, #071a0e, #081c10); border: 1px solid rgba(0,220,100,0.3); }
+  .theme-green .drug-name, .theme-green .timer-display { color: #40ff90; }
+
+  .theme-yellow { background: linear-gradient(135deg, #1a1602, #1c1803); border: 1px solid rgba(255,220,40,0.3); }
+  .theme-yellow .drug-name, .theme-yellow .timer-display { color: #ffdd44; }
+
+  .theme-red { background: linear-gradient(135deg, #1a0607, #1c0608); border: 1px solid rgba(255,60,80,0.3); }
+  .theme-red .drug-name, .theme-red .timer-display { color: #ff6070; }
+
+  .theme-indigo { background: linear-gradient(135deg, #0a0e28, #0b1030); border: 1px solid rgba(80,120,255,0.3); }
+  .theme-indigo .drug-name, .theme-indigo .timer-display { color: #8090ff; }
+
+  .card-sep { height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.07), transparent); margin: 12px 0; }
+
+  footer {
+    text-align: center;
+    padding: 24px 0 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  footer span { color: var(--accent-cyan); opacity: 0.7; }
+
+  .disclaimer {
+    background: rgba(255,200,0,0.06);
+    border: 1px solid rgba(255,200,0,0.15);
+    border-radius: 10px;
+    padding: 12px 20px;
+    margin-bottom: 20px;
+    font-size: 0.72rem;
+    color: rgba(255,220,100,0.7);
+    letter-spacing: 1px;
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  @media(max-width:600px) {
+    .drugs-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 1.6rem; }
+    .weight-panel { flex-direction: column; align-items: flex-start; }
+    .timer-section { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <header>
+    <span class="header-icon">🏥</span>
+    <div class="header-line"></div>
+    <h1>АнестезіяКалк</h1>
+    <div class="subtitle">Система дозування анестетиків · Анестезіологія &amp; Реаніматологія</div>
+    <div class="header-line"></div>
+  </header>
+
+  <div class="disclaimer">
+    ⚠ Тільки для інформаційних цілей · Дози підбираються індивідуально лікарем-анестезіологом
+  </div>
+
+  <div class="weight-panel">
+    <label>⚖️ Маса пацієнта:</label>
+    <div class="weight-input-group">
+      <input type="number" id="weight" value="70" min="1" max="300" placeholder="70">
+      <span class="weight-unit">кг</span>
+    </div>
+    <button class="calc-btn" onclick="calculateAll()">⚡ Розрахувати</button>
+  </div>
+
+  <div class="drugs-grid" id="drugsGrid"></div>
+
+  <footer>
+    Розробник: <span>Кіранчук Іван</span> &nbsp;|&nbsp; АнестезіяКалк v2.0 &nbsp;|&nbsp; 2025
+  </footer>
+</div>
+
+<div class="alert-overlay" id="alertOverlay">
+  <div class="alert-box">
+    <span class="alert-icon">🚨</span>
+    <div class="alert-title">Час вийшов!</div>
+    <div class="alert-drug" id="alertDrugName">Препарат</div>
+    <button class="alert-close" onclick="closeAlert()">✓ Зрозуміло</button>
+  </div>
+</div>
+
+<script>
+const drugs = [
+  { name: 'Пропофол', icon: '💉', class: 'Внутрішньовенний анестетик', theme: 'theme-blue', doses: [{ label: 'Індукція', min: 1.5, max: 2.5, unit: 'мг/кг' }, { label: 'Підтримка', min: 4, max: 12, unit: 'мг/кг/год' }, { label: 'Седація', min: 0.5, max: 4, unit: 'мг/кг/год' }] },
+  { name: 'Кетамін', icon: '🔬', class: 'Дисоціативний анестетик', theme: 'theme-purple', doses: [{ label: 'Індукція в/в', min: 1, max: 2, unit: 'мг/кг' }, { label: 'Індукція в/м', min: 4, max: 8, unit: 'мг/кг' }, { label: 'Аналгезія', min: 0.1, max: 0.5, unit: 'мг/кг' }] },
+  { name: 'Тіопентал Натрію', icon: '⚗️', class: 'Барбітуровий анестетик', theme: 'theme-teal', doses: [{ label: 'Індукція', min: 3, max: 5, unit: 'мг/кг' }, { label: 'Діти', min: 5, max: 7, unit: 'мг/кг' }, { label: 'Похилий вік', min: 1.5, max: 3, unit: 'мг/кг' }] },
+  { name: 'Мідазолам', icon: '🧪', class: 'Бензодіазепін / Седатив', theme: 'theme-orange', doses: [{ label: 'Премедикація в/в', min: 0.02, max: 0.05, unit: 'мг/кг' }, { label: 'Індукція', min: 0.1, max: 0.3, unit: 'мг/кг' }, { label: 'Седація', min: 0.01, max: 0.05, unit: 'мг/кг/год' }] },
+  { name: 'Сібазон (Діазепам)', icon: '💊', class: 'Бензодіазепін / Транквілізатор', theme: 'theme-pink', doses: [{ label: 'Седація', min: 0.1, max: 0.2, unit: 'мг/кг' }, { label: 'Протисудомний', min: 0.1, max: 0.3, unit: 'мг/кг' }, { label: 'Макс. доза', min: 10, max: 20, unit: 'мг (разова)' }] },
+  { name: 'Оксибутират Натрію', icon: '🫧', class: 'Анестетик / Седатив', theme: 'theme-green', doses: [{ label: 'Індукція', min: 60, max: 80, unit: 'мг/кг' }, { label: 'Підтримка', min: 30, max: 50, unit: 'мг/кг/год' }, { label: 'Недоношені діти', min: 100, max: 150, unit: 'мг/кг' }] },
+  { name: 'Фентаніл', icon: '⚡', class: 'Опіоїдний анальгетик', theme: 'theme-yellow', doses: [{ label: 'Аналгезія', min: 0.001, max: 0.002, unit: 'мг/кг' }, { label: 'Індукція', min: 0.002, max: 0.005, unit: 'мг/кг' }, { label: 'Нейролептаналгезія', min: 0.005, max: 0.01, unit: 'мг/кг' }] },
+  { name: 'Дітілін (Сукцинілхолін)', icon: '🦾', class: 'Деполяризуючий міорелаксант', theme: 'theme-red', doses: [{ label: 'Інтубація', min: 1, max: 1.5, unit: 'мг/кг' }, { label: 'Діти', min: 1.5, max: 2, unit: 'мг/кг' }, { label: 'Підтримка', min: 0.3, max: 0.6, unit: 'мг/кг' }] },
+  { name: 'Атракуріум', icon: '🔩', class: 'Недеполяризуючий міорелаксант', theme: 'theme-indigo', doses: [{ label: 'Інтубація', min: 0.4, max: 0.6, unit: 'мг/кг' }, { label: 'Підтримка', min: 0.08, max: 0.1, unit: 'мг/кг' }, { label: 'Інфузія', min: 5, max: 9, unit: 'мкг/кг/хв' }] }
+];
+
+const timers = {};
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function buildCards() {
+  const grid = document.getElementById('drugsGrid');
+  grid.innerHTML = '';
+  drugs.forEach((drug, i) => {
+    const card = document.createElement('div');
+    card.className = `drug-card ${drug.theme}`;
+    card.style.animationDelay = `${i * 0.07}s`;
+    const dosesHtml = drug.doses.map(d => `
+      <div class="dose-row">
+        <span class="dose-label">${d.label}</span>
+        <span class="dose-range">${d.min}–${d.max} ${d.unit}</span>
+        <span class="dose-value calc-dose" id="calc-${i}-${drug.doses.indexOf(d)}">—</span>
+      </div>
+    `).join('');
+    card.innerHTML = `
+      <div class="card-inner">
+        <div class="card-header">
+          <span class="drug-icon">${drug.icon}</span>
+          <div class="drug-name-block"><div class="drug-name">${drug.name}</div><div class="drug-class">${drug.class}</div></div>
+        </div>
+        <div class="dose-section">${dosesHtml}</div>
+        <div class="card-sep"></div>
+        <div class="timer-section">
+          <div class="status-dot" id="dot-${i}"></div>
+          <span class="timer-label">Хв:</span>
+          <input type="number" class="timer-input" id="tinput-${i}" min="1" max="999" value="5">
+          <span class="timer-display" id="tdisp-${i}">05:00</span>
+          <button class="timer-btn btn-start" onclick="startTimer(${i})">▶</button>
+          <button class="timer-btn btn-pause" onclick="pauseTimer(${i})">⏸</button>
+          <button class="timer-btn btn-reset" onclick="resetTimer(${i})">↺</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+    timers[i] = { interval: null, remaining: 300, running: false };
+  });
+}
+
+function calculateAll() {
+  const w = parseFloat(document.getElementById('weight').value);
+  if (!w || w <= 0) return;
+  drugs.forEach((drug, i) => {
+    drug.doses.forEach((d, j) => {
+      const el = document.getElementById(`calc-${i}-${j}`);
+      if (!el) return;
+      if (d.unit.includes('мкг')) {
+        el.textContent = `${(d.min * w).toFixed(1)}–${(d.max * w).toFixed(1)} мкг`;
+      } else if (d.unit.includes('мг/кг') && !d.unit.includes('год')) {
+        el.textContent = `${(d.min * w).toFixed(1)}–${(d.max * w).toFixed(1)} мг`;
+      } else {
+        el.textContent = `${d.min}–${d.max} ${d.unit}`;
+      }
+    });
+  });
+}
+
+function startTimer(i) {
+  if (timers[i].running) return;
+  if (!timers[i].remaining || timers[i].remaining <= 0) {
+    const mins = parseInt(document.getElementById(`tinput-${i}`).value) || 5;
+    timers[i].remaining = mins * 60;
+  }
+  timers[i].running = true;
+  setDot(i, 'running');
+  timers[i].interval = setInterval(() => {
+    timers[i].remaining--;
+    document.getElementById(`tdisp-${i}`).textContent = formatTime(timers[i].remaining);
+    if (timers[i].remaining <= 0) {
+      clearInterval(timers[i].interval);
+      timers[i].running = false;
+      setDot(i, 'finished');
+      triggerAlert(i);
+    }
+  }, 1000);
+}
+
+function pauseTimer(i) {
+  if (!timers[i].running) return;
+  clearInterval(timers[i].interval);
+  timers[i].running = false;
+  setDot(i, 'paused');
+}
+
+function resetTimer(i) {
+  clearInterval(timers[i].interval);
+  timers[i].running = false;
+  const mins = parseInt(document.getElementById(`tinput-${i}`).value) || 5;
+  timers[i].remaining = mins * 60;
+  document.getElementById(`tdisp-${i}`).textContent = formatTime(timers[i].remaining);
+  setDot(i, '');
+}
+
+function setDot(i, state) {
+  const dot = document.getElementById(`dot-${i}`);
+  dot.className = 'status-dot ' + state;
+}
+
+function triggerAlert(i) {
+  document.getElementById('alertDrugName').textContent = `⏱ Таймер для "${drugs[i].name}" завершено`;
+  document.getElementById('alertOverlay').classList.add('active');
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(t, freq, dur) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.4, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.start(t); osc.stop(t + dur);
+    }
+    beep(ctx.currentTime, 880, 0.2);
+    beep(ctx.currentTime + 0.25, 1100, 0.2);
+  } catch(e) {}
+}
+
+function closeAlert() { document.getElementById('alertOverlay').classList.remove('active'); }
+
+document.addEventListener('input', e => {
+  if (e.target && e.target.id && e.target.id.startsWith('tinput-')) {
+    const i = parseInt(e.target.id.replace('tinput-',''));
+    if (!timers[i].running) {
+      const mins = parseInt(e.target.value) || 5;
+      timers[i].remaining = mins * 60;
+      document.getElementById(`tdisp-${i}`).textContent = formatTime(timers[i].remaining);
+    }
+  }
+});
+
+// Реєстрація Service Worker для офлайн-режиму
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      console.log('SW зареєстровано');
+    }).catch(err => console.log('SW error:', err));
+  });
+}
+
+buildCards();
+calculateAll();
+</script>
+</body>
+</html>
